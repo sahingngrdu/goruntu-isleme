@@ -1,96 +1,117 @@
 """Build the clean, reproducible main.ipynb deliverable."""
 
 from pathlib import Path
+from textwrap import dedent
 
 import nbformat
 
 from select_frames import PROJECT_ROOT
 
 
+def markdown(source: str):
+    return nbformat.v4.new_markdown_cell(dedent(source).strip())
+
+
+def code(source: str):
+    return nbformat.v4.new_code_cell(dedent(source).strip())
+
+
 cells = [
-    nbformat.v4.new_markdown_cell(
-        """# Fluo-N2DH-GOWT1 hücre sayımı\n\n"
-        "Bu notebook, klasik görüntü işleme ile hücre sayımı deneylerini ve kilitli test değerlendirmesini yürütür. "
-        "Görüntüler ve etiketler GitHub'a eklenmez; `data/raw/Fluo-N2DH-GOWT1/` altına yerleştirilmelidir.\n\n"
-        "**Test güvenliği:** Önce geliştirme ve doğrulama çalıştırılır. `test_predictions_locked.csv` oluşturulduktan sonra "
-        "bu dosya `test_predictions_lock.json` ve `final_pipeline.json` ile ayrı bir commit'e alınır. Test etiketlerini "
-        "okuyan son hücre, bu commit mevcut değilse çalışmayı reddeder."""
-    ),
-    nbformat.v4.new_markdown_cell("## 1. Çalışma alanı ve veri seçimi"),
-    nbformat.v4.new_code_cell(
-        """from pathlib import Path\n"
-        "import sys\n"
-        "import pandas as pd\n"
-        "from IPython.display import Image, display\n\n"
-        "ROOT = Path.cwd()\n"
-        "if not (ROOT / 'src' / 'select_frames.py').exists():\n"
-        "    raise FileNotFoundError('Notebooku cell_segmentation_midterm proje kökünde açın.')\n"
-        "sys.path.insert(0, str(ROOT / 'src'))\n"
-        "DATA_ROOT = ROOT / 'data' / 'raw' / 'Fluo-N2DH-GOWT1'\n"
-        "print('Proje:', ROOT)\n"
-        "print('Veri:', DATA_ROOT)\n"
-        "print('Seed:', 14037)"""
-    ),
-    nbformat.v4.new_code_cell(
-        """# Seçim algoritmadan önce seed=14037 ile üretilmiştir. Gerekirse aşağıdaki hücreyle aynı dosya yeniden üretilebilir.\n"
-        "%run src/select_frames.py\n"
-        "selected = pd.read_csv('selected_frames.csv')\n"
-        "display(selected)"""
-    ),
-    nbformat.v4.new_markdown_cell("## 2. Geliştirme ve doğrulama verilerini inceleme"),
-    nbformat.v4.new_code_cell(
-        """# Yalnızca Sequence 01 geliştirme/doğrulama kareleri ve anotasyonları okunur.\n"
-        "%run src/inspect_development_validation.py\n"
-        "display(pd.read_csv('development_validation_image_stats.csv'))\n"
-        "display(pd.read_csv('development_validation_references.csv'))"""
-    ),
-    nbformat.v4.new_markdown_cell("## 3. Kontrollü geliştirme deneyleri"),
-    nbformat.v4.new_code_cell(
-        """# 21 kontrollü konfigürasyon, tüm geliştirme karelerinde karşılaştırılır.\n"
-        "%run src/run_experiments.py\n"
-        "experiments = pd.read_csv('experiments.csv')\n"
-        "display(experiments[['experiment_id','intensity','filter','segmentation','morphology','parameters_json','development_mae','development_rmse']])"""
-    ),
-    nbformat.v4.new_markdown_cell("## 4. Doğrulama ve pipeline kilidi"),
-    nbformat.v4.new_code_cell(
-        """# Üç önceden tanımlı aday 5 doğrulama karesinde karşılaştırılır; en düşük MAE seçilir.\n"
-        "%run src/validate_and_select.py\n"
-        "display(pd.read_csv('validation_results.csv'))\n"
-        "print(Path('final_pipeline.json').read_text(encoding='utf-8'))"""
-    ),
-    nbformat.v4.new_markdown_cell(
-        """## 5. Referansları açmadan test tahminlerini kilitleme\n\n"
-        "Bu aşama 15 Sequence 02 test görüntüsünü okur, fakat `02_GT/TRA` klasörünü okumaz. Tahmin CSV'sini ve hash kilidini ayrı bir commit'e alın. "
-        "Bu ödev çalışmasında bu adım zaten tamamlandı; var olan kilit dosyaları korunmalıdır."""
-    ),
-    nbformat.v4.new_code_cell(
-        """# Yalnızca yeni/temiz bir deney akışında çalıştırın; var olan kilit dosyalarını ezmez.\n"
-        "%run src/lock_test_predictions.py\n"
-        "# Commit işlemini notebook dışında yapın:\n"
-        "# git add final_pipeline.json test_predictions_locked.csv test_predictions_lock.json\n"
-        "# git commit -m \"Lock final test predictions\""""
-    ),
-    nbformat.v4.new_markdown_cell("## 6. Kilitli test sonuçları"),
-    nbformat.v4.new_code_cell(
-        """# Bu hücre kilitli dosyalar Git commit'inde ve değişmemişse test anotasyonlarını okur.\n"
-        "%run src/evaluate_test.py\n"
-        "display(pd.read_csv('test_metrics.csv'))\n"
-        "display(pd.read_csv('test_results.csv'))"""
-    ),
-    nbformat.v4.new_markdown_cell("## 7. Rapor şekilleri"),
-    nbformat.v4.new_code_cell(
-        """# Şekiller rapor için PNG olarak kaydedilir; notebook çıktıları GitHub sürümünde temiz tutulmalıdır.\n"
-        "%run src/create_figures.py\n"
-        "for path in sorted(Path('figures').glob('figure*.png')):\n"
-        "    print(path.name)\n"
-        "    display(Image(filename=str(path)))"""
-    ),
-    nbformat.v4.new_markdown_cell(
-        """## Yorumlama notu\n\n"
-        "Hücre sayısı, her karedeki `TRA` etiket görüntüsünde sıfırdan büyük farklı iz kimlikleri sayılarak elde edilir. "
-        "Piksel düzeyinde segmentasyon maskesi doğruluğu ölçülmez. Nihai test MAE'si baseline'dan düşüktür; buna karşın "
-        "tam doğru sayım oranı sıfırdır ve bazı maskelerde arka plan birleşmeleri görülür. Rapor bu sınırlamayı açıklar."""
-    ),
+    markdown("""
+    # Fluo-N2DH-GOWT1 hücre segmentasyonu ve sayımı
+
+    Bu notebook, klasik görüntü işleme ile hücre sayımını ve deneylerin değerlendirmesini yürütür. Görüntü ve anotasyonları `data/raw/Fluo-N2DH-GOWT1/` altına yerleştirin. Orijinal veri, görüntü çıktıları ve PDF raporu GitHub deposuna eklenmez.
+
+    **Test güvenliği:** Nihai pipeline ve test tahminleri önceden kilitlenip commit edilmiştir. Notebook test tahminlerini yeniden oluşturmaz. Test anotasyonları yalnızca kilit dosyaları commit edilmiş ve değişmemişse değerlendirilir.
+    """),
+    markdown("## 1. Çalışma alanı ve veri seçimi"),
+    code("""
+    from pathlib import Path
+    import sys
+    import pandas as pd
+    from IPython.display import Image, display
+
+    ROOT = Path.cwd()
+    if not (ROOT / "src" / "select_frames.py").is_file():
+        raise FileNotFoundError("Notebooku proje kök klasöründe açın.")
+    sys.path.insert(0, str(ROOT / "src"))
+    DATA_ROOT = ROOT / "data" / "raw" / "Fluo-N2DH-GOWT1"
+    if not DATA_ROOT.is_dir():
+        raise FileNotFoundError(f"Veri seti bulunamadı: {DATA_ROOT}")
+    print("Proje:", ROOT)
+    print("Veri:", DATA_ROOT)
+    print("Seed: 14037")
+    """),
+    code("""
+    # Sabit bölünmeyi yeniden üretmek yerine depodaki seçim tablosunu göster.
+    # Yeni bir tekrar deneyi başlatırken bu projeyi 217c2e7 öncesi aşamadan ayrı bir dala alın.
+    selected = pd.read_csv(ROOT / "selected_frames.csv")
+    display(selected)
+    """),
+    markdown("## 2. Geliştirme ve doğrulama verilerini inceleme"),
+    code("""
+    import inspect_development_validation
+
+    # Yalnızca Sequence 01 görüntüleri ve anotasyonları okunur.
+    inspect_development_validation.main()
+    display(pd.read_csv(ROOT / "development_validation_image_stats.csv"))
+    display(pd.read_csv(ROOT / "development_validation_references.csv"))
+    """),
+    markdown("## 3. Kontrollü geliştirme deneyleri"),
+    code("""
+    import run_experiments
+
+    # 21 deneyin tamamı 10 geliştirme karesinde çalışır.
+    run_experiments.main()
+    experiments = pd.read_csv(ROOT / "experiments.csv")
+    display(experiments[["experiment_id", "intensity", "filter", "segmentation", "morphology", "parameters_json", "development_mae", "development_rmse"]])
+    """),
+    markdown("## 4. Doğrulama ve pipeline seçimi"),
+    code("""
+    import validate_and_select
+
+    # Üç aday pipeline 5 doğrulama karesinde karşılaştırılır.
+    validate_and_select.main()
+    display(pd.read_csv(ROOT / "validation_results.csv"))
+    print((ROOT / "final_pipeline.json").read_text(encoding="utf-8"))
+    """),
+    markdown("""
+    ## 5. Kilitli test tahminleri
+
+    Test görüntülerine ait tahminler `test_predictions_locked.csv` dosyasına, test anotasyonları okunmadan önce yazılmış ve ayrı commit ile kaydedilmiştir. Burada kilitli tahminleri yeniden üretmeyin veya değiştirmeyin. Yeni bir deney tekrarı gerekiyorsa README'deki aşamalı Git talimatlarını izleyin.
+    """),
+    markdown("## 6. Kilitli test sonuçları"),
+    code("""
+    import evaluate_test
+
+    # Değerlendirme koruması kilit dosyaları değiştirilmişse testi durdurur.
+    try:
+        evaluate_test.verify_locked_commit()
+    except RuntimeError as error:
+        print("Test anotasyonları okunmadı:", error)
+    else:
+        evaluate_test.main()
+        display(pd.read_csv(ROOT / "test_metrics.csv"))
+        display(pd.read_csv(ROOT / "test_results.csv"))
+    """),
+    markdown("## 7. Geliştirme karelerinin görsel incelemesi ve rapor şekilleri"),
+    code("""
+    import create_figures
+
+    # Test ve geliştirme örnekleri dahil rapor şekilleri figures/ klasörüne yazılır.
+    create_figures.main()
+    for path in sorted((ROOT / "figures").glob("figure*.png")):
+        print(path.name)
+        display(Image(filename=str(path)))
+    inspection_sheet = ROOT / "figures" / "development_inspection_contact_sheet.png"
+    print("10 geliştirme karesinin inceleme sayfası:", inspection_sheet)
+    display(Image(filename=str(inspection_sheet)))
+    """),
+    markdown("""
+    ## Yorumlama notu
+
+    Referans sayım, `TRA` anotasyonundaki sıfırdan büyük farklı iz kimliklerinin sayısıdır. Ölçütler hücre sayımını değerlendirir; piksel düzeyinde maske doğruluğu ölçülmemiştir. Nihai yöntemin test MAE'si baseline'dan düşüktür, ancak tam doğru sayım oranı sıfırdır. Raporun ekinde 10 geliştirme karesinin segmentasyon bindirmeleriyle görsel inceleme sayfası yer alır.
+    """),
 ]
 
 notebook = nbformat.v4.new_notebook(

@@ -114,6 +114,8 @@ python src/build_report.py
 
 Rapor `output/pdf/` altına yazılır. PDF ve grafikler yerel kalır; çünkü örnek veri görüntüleri içerir.
 
+Grafik üretimi, geliştirme kümesindeki 10 karenin tamamı için `figures/development_inspection_contact_sheet.png` inceleme sayfasını da oluşturur. PDF'in ana metni 8 sayfadır; bu karelerin görsel inceleme sayfası ek bölümde sunulur. PNG ve PDF teslim için yerelde tutulur, GitHub'a eklenmez.
+
 ## Dosyalar
 
 | Dosya | İçerik |

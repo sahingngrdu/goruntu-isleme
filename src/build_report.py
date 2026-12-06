@@ -301,9 +301,9 @@ def build() -> None:
               p("Şekil 3'te aynı geliştirme karesinde sabit, global Otsu ve adaptif eşikleme maskeleri ile morfolojik işlemler karşılaştırılır. Adaptif ortalama doğrulama sayımında başarılı olmasına rağmen bazı koyu alanlarda arka planı da ön plana taşır. Erosion hücreleri küçültüp bazılarını minimum alanın altına düşürür; dilation temasları artırabilir. Bu sonuçlar, morfolojik işlem sırasının tek başına hücreleri güvenilir biçimde ayırmadığını gösterir.", ST["BodyTR"]),
               image_flow("figure3_segmentation_morphology.png", 460, 255),
               p("Şekil 3. 01/t034 karesinde segmentasyon ve morfoloji. İlk sıra eşikleme yöntemlerini; ikinci sıra 3×3 ve 5×5 morfolojik işlem/işlem sırası varyantlarını gösterir. Başlıklardaki count değeri aynı 30 piksel minimum alan filtresiyle elde edilmiştir.", ST["CaptionTR"]),
-              p("Nihai yöntemin en yakın tahmini t044'tedir (25 karşı 26); en büyük hatası t072'dedir (22 karşı 30). Baseline t046'da 62 sayarak 28 hücrelik referansı belirgin biçimde aşar. Alt maskelerde geniş birleşik bölgeler görünür; zayıf sınırlar ve parlak gürültü bağlı bileşen sayımını bozabilir.", ST["BodyTR"]),
+              p("Şekil 6 üç farklı sonucu yan yana gösterir: baseline'ın tam doğru saydığı t001 (25), nihai yöntemin en büyük hatası olan t072 (22 karşı 30) ve baseline'ın en büyük fazla sayımı olan t046 (62 karşı 28). Nihai yöntemin en yakın tahmini t044'tedir (25 karşı 26). Alt maskelerde geniş birleşik bölgeler görünür; zayıf sınırlar ve parlak gürültü bağlı bileşen sayımını bozabilir.", ST["BodyTR"]),
               image_flow("figure6_test_examples.png", 460, 250),
-              p("Şekil 6. Üç test örneğinin gösterim kontrastı artırılmış görüntüleri (üst) ve nihai pipeline maskeleri (alt). Tahminler orijinal piksellerle üretilmiştir.", ST["CaptionTR"]), PageBreak()]
+              p("Şekil 6. Başarılı, hatalı ve zorlayıcı üç test örneği. Üst sıra gösterim kontrastı artırılmış görüntüyü, alt sıra nihai pipeline maskesini gösterir; sayımlar orijinal piksellerden üretilmiştir.", ST["CaptionTR"]), PageBreak()]
 
     # Page 8: conclusion and references.
     story += [p("9. Tartışma ve sonuç", ST["H1TR"]),
@@ -315,7 +315,12 @@ def build() -> None:
               p("[2] OpenCV. <i>Image Thresholding</i>. Sabit, adaptif ve Otsu eşikleme yöntemlerinin açıklaması. <link href='https://docs.opencv.org/4.x/d7/d4d/tutorial_py_thresholding.html' color='#20639B'>docs.opencv.org/4.x/d7/d4d/tutorial_py_thresholding.html</link> (erişim: 6 Aralık 2026).", ST["RefTR"]),
               p("[3] OpenCV. <i>Morphological Transformations</i>. Erosion, dilation, opening, closing ve yapı elemanları. <link href='https://docs.opencv.org/4.x/d9/d61/tutorial_py_morphological_ops.html' color='#20639B'>docs.opencv.org/4.x/d9/d61/tutorial_py_morphological_ops.html</link> (erişim: 6 Aralık 2026).", ST["RefTR"]),
               p("[4] OpenCV. <i>Structural Analysis and Shape Descriptors</i>. Connected components ve istatistik arayüzü. <link href='https://docs.opencv.org/4.x/d3/dc0/group__imgproc__shape.html' color='#20639B'>docs.opencv.org/4.x/d3/dc0/group__imgproc__shape.html</link> (erişim: 6 Aralık 2026).", ST["RefTR"]),
-              p("Ek dosyalar: `main.ipynb`, `selected_frames.csv`, `experiments.csv`, `validation_results.csv`, `final_pipeline.json`, `test_predictions_locked.csv`, `test_results.csv` ve çalıştırma yönergeleri README'de bulunur. Orijinal veri seti ve görüntüleri kaynak deposuna dahil edilmemiştir.", ST["SmallTR"])]
+              p("Ek dosyalar: `main.ipynb`, `selected_frames.csv`, `experiments.csv`, `validation_results.csv`, `final_pipeline.json`, `test_predictions_locked.csv`, `test_results.csv` ve çalıştırma yönergeleri README'de bulunur. Orijinal veri seti ve görüntüleri kaynak deposuna dahil edilmemiştir.", ST["SmallTR"]),
+              PageBreak(),
+              p("Ek A. Geliştirme kümesinin görsel incelemesi", ST["H1TR"]),
+              p("Seçilen 10 geliştirme karesinin her biri, orijinal görüntü üzerine nihai pipeline'ın kabul ettiği bağlı bileşen sınırları bindirilerek ayrı ayrı incelendi. Başlıkta kare indeksi, anotasyondan elde edilen referans sayım, tahmin ve işaretli fark verilir. Bu ek, geliştirme kümesinde kapsama ve tipik bölütleme hatalarını kare kare gözden geçirme kaydıdır.", ST["BodyTR"]),
+              image_flow("development_inspection_contact_sheet.png", 470, 620),
+              p("Ek Şekil A1. Geliştirme kümesindeki 10 karenin tamamı. Yeşil sınırlar nihai pipeline'ın saydığı bileşenleri gösterir; bu görseller yalnızca rapor/özel ders teslimi içindir ve GitHub'a konulmaz.", ST["CaptionTR"])]
 
     doc.build(story, onFirstPage=on_page, onLaterPages=on_page)
     print(f"Wrote {OUTPUT}")

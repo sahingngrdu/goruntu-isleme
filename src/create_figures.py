@@ -166,11 +166,14 @@ def temporal_analysis() -> None:
 
 def test_examples() -> None:
     results = pd.read_csv(PROJECT_ROOT / "test_results.csv")
-    closest = int(results.loc[results["final_absolute_error"].idxmin(), "frame_index"])
     hardest = int(results.loc[results["final_absolute_error"].idxmax(), "frame_index"])
     baseline_extreme = int(results.loc[results["baseline_absolute_error"].idxmax(), "frame_index"])
-    frames = [closest, hardest, baseline_extreme]
-    titles = ["Nihai yöntemin en yakın tahmini", "Nihai yöntemin en büyük hatası", "Baseline'ın en büyük hatası"]
+    successes = results[results["baseline_absolute_error"] == 0]
+    if successes.empty:
+        raise ValueError("Test kümesinde baseline için tam doğru sayım örneği bulunamadı.")
+    baseline_success = int(successes.sort_values("frame_index").iloc[0]["frame_index"])
+    frames = [baseline_success, hardest, baseline_extreme]
+    titles = ["Baseline tam doğru saydı", "Nihai yöntemin en büyük hatası", "Baseline'ın en büyük hatası"]
     cfg = config_from_dict(FINAL_LOCK["pipeline"])
     fig, axes = plt.subplots(2, 3, figsize=(13.5, 7.5))
     for col, (frame, descriptor) in enumerate(zip(frames, titles)):
@@ -189,9 +192,36 @@ def test_examples() -> None:
         axes[1, col].imshow(predicted["mask"], cmap="gray", vmin=0, vmax=255)
         axes[1, col].set_title("Nihai pipeline ikili maskesi", fontsize=9)
         axes[1, col].axis("off")
-    fig.suptitle("Şekil 6. Testte yakın, zorlayıcı ve baseline hatası yüksek örnekler", y=1.01, fontsize=13)
+    fig.suptitle("Şekil 6. Başarılı, hatalı ve zorlayıcı test örnekleri", y=1.01, fontsize=13)
     fig.tight_layout()
     fig.savefig(FIGURES / "figure6_test_examples.png", dpi=220, bbox_inches="tight")
+    plt.close(fig)
+
+
+def development_inspection_contact_sheet() -> None:
+    """Render all ten development frames with final-pipeline component contours."""
+    selected = pd.read_csv(PROJECT_ROOT / "selected_frames.csv")
+    development = selected[selected["group"] == "Development"].sort_values("frame_index")
+    references = pd.read_csv(PROJECT_ROOT / "development_validation_references.csv")
+    references = references[references["group"] == "Development"].set_index("frame_index")
+    if len(development) != 10:
+        raise ValueError(f"Expected 10 development frames; found {len(development)}")
+
+    config = config_from_dict(FINAL_LOCK["pipeline"])
+    fig, axes = plt.subplots(5, 2, figsize=(12, 18))
+    for ax, row in zip(axes.flat, development.itertuples(index=False)):
+        frame = int(row.frame_index)
+        raw = image("01", frame)
+        result = run_pipeline(raw, config)
+        ax.imshow(raw, cmap="gray", vmin=0, vmax=255)
+        ax.contour(result["accepted_mask"].astype(np.uint8), levels=[0.5], colors=["#42f57b"], linewidths=0.45)
+        reference = int(references.loc[frame, "reference_cell_count"])
+        error = int(result["count"]) - reference
+        ax.set_title(f"01/t{frame:03d} | ref={reference}, tahmin={result['count']}, fark={error:+d}", fontsize=9)
+        ax.axis("off")
+    fig.suptitle("Geliştirme kümesi: tüm 10 kare, nihai pipeline bileşen sınırları", fontsize=13, y=0.995)
+    fig.tight_layout(rect=(0, 0, 1, 0.985))
+    fig.savefig(FIGURES / "development_inspection_contact_sheet.png", dpi=220, bbox_inches="tight")
     plt.close(fig)
 
 
@@ -202,6 +232,7 @@ def main() -> None:
     final_pipeline_stages()
     temporal_analysis()
     test_examples()
+    development_inspection_contact_sheet()
     for path in sorted(FIGURES.glob("figure*.png")):
         print(path.name, path.stat().st_size)
 
