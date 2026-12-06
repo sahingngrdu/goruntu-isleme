@@ -65,6 +65,21 @@ def summarize_predictions(
     errors = np.array([p["predicted_count"] - p["reference_count"] for p in predictions], dtype=float)
     summary = {
         "experiment_id": name,
+        "intensity": config_dict["intensity"],
+        "filter": config_dict["filter_name"],
+        "segmentation": config_dict["segmentation"],
+        "morphology": " → ".join(config_dict.get("morphology", [])) or "none",
+        "parameters_json": json.dumps(
+            {
+                key: config_dict[key]
+                for key in (
+                    "min_area", "adaptive_block_size", "adaptive_c", "fixed_threshold",
+                    "clahe_clip_limit", "clahe_tile_size", "watershed", "watershed_peak_fraction",
+                    "watershed_kernel_size",
+                )
+            },
+            sort_keys=True,
+        ),
         "development_mae": float(np.mean(np.abs(errors))),
         "development_rmse": float(np.sqrt(np.mean(errors**2))),
         "development_bias": float(np.mean(errors)),
