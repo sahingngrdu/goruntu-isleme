@@ -1,0 +1,44 @@
+{
+  "selected_pipeline": "Pipeline C: Gaussian 3x3 + adaptive mean (51, C=2)",
+  "selection_rule": "lowest validation MAE; ties: lower RMSE, shorter mean processing time, lower complexity",
+  "validation_metrics": {
+    "mae": 3.0,
+    "rmse": 3.6606010435446255,
+    "bias": 2.2,
+    "exact_count_accuracy": 0.0,
+    "mean_processing_time_ms": 11.228060000212281
+  },
+  "pipeline": {
+    "adaptive_block_size": 51,
+    "adaptive_c": 2,
+    "clahe_clip_limit": 2.0,
+    "clahe_tile_size": 8,
+    "filter_name": "gaussian3",
+    "fixed_threshold": 20,
+    "intensity": "original",
+    "min_area": 30,
+    "morphology": [],
+    "name": "Pipeline C: Gaussian 3x3 + adaptive mean (51, C=2)",
+    "segmentation": "adaptive_mean",
+    "watershed": false,
+    "watershed_kernel_size": 3,
+    "watershed_peak_fraction": 0.4
+  },
+  "baseline": {
+    "name": "Baseline: Otsu + connected components",
+    "intensity": "original",
+    "filter_name": "none",
+    "segmentation": "otsu",
+    "morphology": [],
+    "min_area": 30,
+    "adaptive_block_size": 51,
+    "adaptive_c": 2,
+    "fixed_threshold": 20,
+    "clahe_clip_limit": 2.0,
+    "clahe_tile_size": 8,
+    "watershed": false,
+    "watershed_peak_fraction": 0.4,
+    "watershed_kernel_size": 3
+  },
+  "test_reference_policy": "Test references must not be read until test_predictions_locked.csv is written."
+}

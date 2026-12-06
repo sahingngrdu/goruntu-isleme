@@ -1,0 +1,16 @@
+group,sequence,frame_index,file_name,reference_cell_count,source
+Development,01,0,t000.tif,23,01_GT/TRA distinct positive track IDs
+Development,01,1,t001.tif,23,01_GT/TRA distinct positive track IDs
+Development,01,3,t003.tif,23,01_GT/TRA distinct positive track IDs
+Development,01,7,t007.tif,23,01_GT/TRA distinct positive track IDs
+Development,01,9,t009.tif,23,01_GT/TRA distinct positive track IDs
+Development,01,34,t034.tif,24,01_GT/TRA distinct positive track IDs
+Development,01,39,t039.tif,24,01_GT/TRA distinct positive track IDs
+Development,01,49,t049.tif,24,01_GT/TRA distinct positive track IDs
+Development,01,81,t081.tif,20,01_GT/TRA distinct positive track IDs
+Development,01,82,t082.tif,20,01_GT/TRA distinct positive track IDs
+Validation,01,21,t021.tif,24,01_GT/TRA distinct positive track IDs
+Validation,01,27,t027.tif,24,01_GT/TRA distinct positive track IDs
+Validation,01,58,t058.tif,21,01_GT/TRA distinct positive track IDs
+Validation,01,68,t068.tif,21,01_GT/TRA distinct positive track IDs
+Validation,01,73,t073.tif,21,01_GT/TRA distinct positive track IDs

@@ -1,0 +1,21 @@
+pipeline,frame_index,reference_count,predicted_count,signed_error,absolute_error
+Baseline: Otsu + connected components,21,24,25,1,1
+Baseline: Otsu + connected components,27,24,32,8,8
+Baseline: Otsu + connected components,58,21,43,22,22
+Baseline: Otsu + connected components,68,21,27,6,6
+Baseline: Otsu + connected components,73,21,28,7,7
+Pipeline A: Gaussian 3x3 + Otsu,21,24,20,-4,4
+Pipeline A: Gaussian 3x3 + Otsu,27,24,26,2,2
+Pipeline A: Gaussian 3x3 + Otsu,58,21,36,15,15
+Pipeline A: Gaussian 3x3 + Otsu,68,21,27,6,6
+Pipeline A: Gaussian 3x3 + Otsu,73,21,28,7,7
+Pipeline B: Gaussian 3x3 + fixed threshold 32,21,24,20,-4,4
+Pipeline B: Gaussian 3x3 + fixed threshold 32,27,24,26,2,2
+Pipeline B: Gaussian 3x3 + fixed threshold 32,58,21,28,7,7
+Pipeline B: Gaussian 3x3 + fixed threshold 32,68,21,30,9,9
+Pipeline B: Gaussian 3x3 + fixed threshold 32,73,21,27,6,6
+"Pipeline C: Gaussian 3x3 + adaptive mean (51, C=2)",21,24,25,1,1
+"Pipeline C: Gaussian 3x3 + adaptive mean (51, C=2)",27,24,22,-2,2
+"Pipeline C: Gaussian 3x3 + adaptive mean (51, C=2)",58,21,28,7,7
+"Pipeline C: Gaussian 3x3 + adaptive mean (51, C=2)",68,21,23,2,2
+"Pipeline C: Gaussian 3x3 + adaptive mean (51, C=2)",73,21,24,3,3
