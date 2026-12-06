@@ -1,0 +1,27 @@
+{
+  "locked_at_utc": "2026-12-06T15:44:00.866563+00:00",
+  "selected_pipeline": "Pipeline C: Gaussian 3x3 + adaptive mean (51, C=2)",
+  "pipeline_config_sha256": "da83b8f36b2acc6d6e0cafcc354a9cb710c33010098d6ae4d090fc1ae6c254dc",
+  "selected_frames_sha256": "173852a33fff3632b9fa0c6fff31cd1cc4cbfaa4624450aa339196e3541ef978",
+  "predictions_sha256": "ca9be1d8df2d135d40d26e6fe12cf3aa15f776e100d0131724efb984c9842e28",
+  "row_count": 15,
+  "test_reference_files_opened": false,
+  "test_reference_values_read": false,
+  "test_frames": [
+    "t001.tif",
+    "t002.tif",
+    "t003.tif",
+    "t004.tif",
+    "t005.tif",
+    "t042.tif",
+    "t043.tif",
+    "t044.tif",
+    "t045.tif",
+    "t046.tif",
+    "t069.tif",
+    "t070.tif",
+    "t071.tif",
+    "t072.tif",
+    "t073.tif"
+  ]
+}
